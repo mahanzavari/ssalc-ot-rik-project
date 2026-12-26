@@ -36,13 +36,14 @@ class LmsHomeWebViewTest {
         val url = LmsHomePage.HOME + "login"
         withPage(
             url,
-            """<button type="button" disabled>ورود از طریق احراز هویت مرکزی (SSO)</button>
-               <button type="button" onclick="this.dataset.clicked = 'yes'">
-                   <span>ورود از طریق احراز هویت مرکزی (SSO)</span>
+            """<button type="button" role="tab">حساب دانشگاهی</button>
+               <button type="button" disabled>ورود با حساب دانشگاهی (SSO)</button>
+               <button id="sso" type="button" onclick="this.dataset.clicked = 'yes'">
+                   <span>ورود با حساب دانشگاهی (SSO)</span>
                </button>"""
         ) { view ->
             assertEquals("true", evaluate(view, LmsHomePage.script(url, LmsHomePage.OPEN_SSO)))
-            assertEquals("\"yes\"", evaluate(view, "document.querySelector('button:not(:disabled)').dataset.clicked"))
+            assertEquals("\"yes\"", evaluate(view, "document.querySelector('#sso').dataset.clicked"))
         }
     }
 

@@ -28,8 +28,13 @@ internal object LmsHomePage {
     """
 
     const val OPEN_SSO = """
+        const ssoLabels = [
+            'ورود با حساب دانشگاهی (SSO)',
+            'الدخول بالحساب الجامعي (SSO)',
+            'Sign in with university account (SSO)'
+        ];
         const button = Array.from(document.querySelectorAll('button:not(:disabled)'))
-            .find(button => visible(button) && label(button).includes('ورود از طریق احراز هویت مرکزی'));
+            .find(button => visible(button) && ssoLabels.includes(label(button)));
         if (!button) return null;
         button.click();
         return true;
