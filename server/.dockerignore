@@ -1,0 +1,5 @@
+*
+!app/*.py
+!web/**
+!requirements.txt
+!brand/*.jpg
