@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.MyApplication" parent="Theme.MyApplication.Base">
+        <item name="android:windowLightNavigationBar">@bool/ui_light_bars</item>
+    </style>
+</resources>

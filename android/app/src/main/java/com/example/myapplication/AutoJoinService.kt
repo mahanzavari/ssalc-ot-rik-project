@@ -66,6 +66,19 @@ internal fun List<ClassSpec>.activeClassAt(now: Calendar): ClassSpec? {
 
 class AutoJoinService : Service() {
 
+    companion object {
+        private const val RESUME_AFTER_REPLACEMENT = "resume_after_package_replacement"
+
+        internal fun rememberRunning(context: Context, running: Boolean) {
+            context.getSharedPreferences("LMS_PREFS", Context.MODE_PRIVATE).edit()
+                .putBoolean(RESUME_AFTER_REPLACEMENT, running).apply()
+        }
+
+        internal fun shouldResumeAfterReplacement(context: Context): Boolean =
+            context.getSharedPreferences("LMS_PREFS", Context.MODE_PRIVATE)
+                .getBoolean(RESUME_AFTER_REPLACEMENT, false)
+    }
+
     private lateinit var webView: WebView
     private lateinit var windowManager: WindowManager
     private lateinit var backgroundLayoutParams: WindowManager.LayoutParams
@@ -165,6 +178,7 @@ class AutoJoinService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        rememberRunning(this, true)
         when {
             intent?.getBooleanExtra("RESET_SESSION", false) == true -> {
                 resetWebSession()

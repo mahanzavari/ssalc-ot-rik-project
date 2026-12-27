@@ -20,7 +20,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
@@ -30,13 +29,14 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import com.example.myapplication.update.UpdateActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.slider.Slider
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : UpdateActivity() {
 
     private var autoJoinService: AutoJoinService? = null
     private var isBound = false
@@ -44,6 +44,8 @@ class MainActivity : AppCompatActivity() {
     private var dashboardTour: DashboardTour? = null
     private var restoredTourStep: Int? = null
     private var waitingForOverlayPermission = false
+    private var dashboardInitialized = false
+    private var overlayPermissionAttempted = false
 
     private lateinit var webViewContainer: FrameLayout
     private lateinit var portalCard: View
@@ -144,7 +146,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        setContentView(R.layout.activity_main_drawer)
+        bindSettingsDrawer()
+        overlayPermissionAttempted = savedInstanceState?.getBoolean("overlayPermissionAttempted") == true
+        waitingForOverlayPermission = savedInstanceState?.getBoolean("waitingForOverlayPermission") == true
         restoredTourStep = savedInstanceState?.takeIf { it.containsKey("dashboardTourStep") }
             ?.getInt("dashboardTourStep")
 
@@ -182,6 +187,7 @@ class MainActivity : AppCompatActivity() {
         updateCredentialStatusDisplay()
 
         findViewById<View>(R.id.btnExit).setOnClickListener {
+            AutoJoinService.rememberRunning(this, false)
             stopService(Intent(this, AutoJoinService::class.java))
             finishAndRemoveTask()
         }
@@ -290,8 +296,6 @@ class MainActivity : AppCompatActivity() {
         ) {
             showCredentialInputs(loadSaved = false, focus = false)
         }
-
-        checkOverlayPermissionAndStartService()
     }
 
     override fun onResume() {
@@ -303,11 +307,21 @@ class MainActivity : AppCompatActivity() {
     override fun onPostResume() {
         super.onPostResume()
         autoJoinService?.enableMeetingMicrophone()
+    }
+
+    override fun onUpdateScreenClear() {
+        if (!dashboardInitialized) {
+            dashboardInitialized = true
+            checkOverlayPermissionAndStartService()
+        }
         requestLaunchPermissions()
     }
 
     private fun requestLaunchPermissions() {
-        if (isFinishing || waitingForOverlayPermission || requestingLaunchPermissions) return
+        val update = updates.state.value
+        if (isFinishing || waitingForOverlayPermission || requestingLaunchPermissions ||
+            update.blocksDashboard || update.showsOptional
+        ) return
         val preferences = getSharedPreferences("LMS_PREFS", Context.MODE_PRIVATE)
         val meetingPermissionsRequested = preferences.getBoolean("meeting_permissions_requested", false)
         val phonePermissionRequested = preferences.getBoolean("phone_permission_requested", false)
@@ -370,6 +384,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putBoolean("overlayPermissionAttempted", overlayPermissionAttempted)
+        outState.putBoolean("waitingForOverlayPermission", waitingForOverlayPermission)
         dashboardTour?.let { outState.putInt("dashboardTourStep", it.stepIndex) }
     }
 
@@ -498,6 +514,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun checkOverlayPermissionAndStartService() {
         if (!Settings.canDrawOverlays(this)) {
+            if (waitingForOverlayPermission || overlayPermissionAttempted) return
+            overlayPermissionAttempted = true
             waitingForOverlayPermission = true
             overlayPermissionLauncher.launch(
                 Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:$packageName".toUri())

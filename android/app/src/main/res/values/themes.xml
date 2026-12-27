@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.MyApplication" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="Theme.MyApplication" parent="Theme.MyApplication.Base" />
+
+    <style name="Theme.MyApplication.Base" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/ui_accent</item>
         <item name="colorOnPrimary">@color/ui_on_accent</item>
         <item name="colorSecondary">@color/ui_accent</item>
@@ -15,12 +17,26 @@
         <item name="android:statusBarColor">@color/ui_canvas</item>
         <item name="android:navigationBarColor">@color/ui_canvas</item>
         <item name="android:windowLightStatusBar">@bool/ui_light_bars</item>
-        <item name="android:windowLightNavigationBar">@bool/ui_light_bars</item>
         <item name="fontFamily">@font/iran_sans_x</item>
         <item name="android:fontFamily">@font/iran_sans_x</item>
         <item name="textAppearanceBody1">@style/TextAppearance.MyApplication.Input</item>
         <item name="textAppearanceBody2">@style/TextAppearance.MyApplication.Body</item>
         <item name="textAppearanceButton">@style/TextAppearance.MyApplication.Button</item>
+    </style>
+
+    <style name="Theme.MyApplication.UpdateScreen">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
+    <style name="UiThemeChoice" parent="Widget.MaterialComponents.CompoundButton.RadioButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:buttonTint">@color/ui_radio_tint</item>
+        <item name="android:textColor">@color/ui_ink</item>
+        <item name="android:fontFamily">@font/iran_sans_x</item>
+        <item name="android:paddingStart">4dp</item>
     </style>
 
     <style name="ThemeOverlay.MyApplication.Dialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">

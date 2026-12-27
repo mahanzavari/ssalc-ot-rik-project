@@ -11,12 +11,12 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.text.BidiFormatter
 import androidx.core.text.TextDirectionHeuristicsCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import com.example.myapplication.update.UpdateActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -26,7 +26,7 @@ import com.google.android.material.textfield.TextInputLayout
 import java.util.Calendar
 import java.util.Locale
 
-class ManageClassesActivity : AppCompatActivity() {
+class ManageClassesActivity : UpdateActivity() {
     private lateinit var classListContainer: LinearLayout
     private lateinit var tvClassCount: TextView
     private val classEntries = mutableListOf<ClassEntry>()

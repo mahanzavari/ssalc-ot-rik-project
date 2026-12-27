@@ -1,0 +1,90 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/settingsDrawer"
+    android:layout_width="304dp"
+    android:layout_height="match_parent"
+    android:layout_gravity="start"
+    android:background="@color/ui_surface"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="24dp"
+        android:paddingBottom="20dp">
+
+        <TextView
+            android:id="@+id/settingsTitle"
+            style="@style/UiTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_title" />
+
+        <TextView
+            style="@style/UiHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:labelFor="@id/themeOptions"
+            android:text="@string/settings_theme" />
+
+        <RadioGroup
+            android:id="@+id/themeOptions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical"
+            android:saveEnabled="false">
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/themeAuto"
+                style="@style/UiThemeChoice"
+                android:text="@string/settings_theme_auto" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/themeLight"
+                style="@style/UiThemeChoice"
+                android:text="@string/settings_theme_light" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/themeDark"
+                style="@style/UiThemeChoice"
+                android:text="@string/settings_theme_dark" />
+        </RadioGroup>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="16dp"
+            android:background="@color/ui_line"
+            android:importantForAccessibility="no" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/checkUpdates"
+            style="@style/UiButton.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/update_check" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/checkUpdatesProgress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:trackColor="@color/ui_tint"
+            app:trackCornerRadius="2dp" />
+
+        <TextView
+            android:id="@+id/checkUpdatesStatus"
+            style="@style/UiBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:accessibilityLiveRegion="polite" />
+    </LinearLayout>
+</ScrollView>

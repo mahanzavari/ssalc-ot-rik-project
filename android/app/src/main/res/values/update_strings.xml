@@ -1,0 +1,32 @@
+<resources>
+    <string name="settings_open">باز کردن تنظیمات</string>
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_theme">پوستهٔ برنامه</string>
+    <string name="settings_theme_light">روشن</string>
+    <string name="settings_theme_dark">تیره</string>
+    <string name="settings_theme_auto">خودکار (مطابق دستگاه)</string>
+    <string name="update_check">بررسی به‌روزرسانی</string>
+    <string name="update_checking">در حال بررسی به‌روزرسانی…</string>
+    <string name="update_current">آخرین نسخه را دارید.</string>
+    <string name="update_available">نسخهٔ جدید در دسترس است.</string>
+    <string name="update_check_error">بررسی به‌روزرسانی انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="update_optional_title">به‌روزرسانی برنامه</string>
+    <string name="update_required_title">به‌روزرسانی ضروری است</string>
+    <string name="update_required_description">برای ورود به برنامه، نسخهٔ جدید را نصب کنید.</string>
+    <string name="update_notes">تغییرات این نسخه</string>
+    <string name="update_version">نسخهٔ %1$s</string>
+    <string name="update_now">اکنون به‌روزرسانی کنید</string>
+    <string name="update_later">بعداً</string>
+    <string name="update_install">نصب نسخهٔ جدید</string>
+    <string name="update_downloading">در حال دریافت فایل نصب…</string>
+    <string name="update_download_percent">دریافت فایل نصب · %1$d٪</string>
+    <string name="update_cancelling">در حال توقف دریافت…</string>
+    <string name="update_cancel_download">لغو دریافت</string>
+    <string name="update_retry_download">تلاش دوباره برای دریافت</string>
+    <string name="update_download_error">دریافت فایل نصب انجام نشد. اتصال اینترنت و فضای خالی دستگاه را بررسی کنید.</string>
+    <string name="update_invalid_apk">هویت یا نسخهٔ فایل نصب تأیید نشد.</string>
+    <string name="update_installer_wait">ادامهٔ نصب در صفحهٔ سیستم</string>
+    <string name="update_permission_denied">برای ادامه، در تنظیمات دستگاه اجازهٔ نصب از این برنامه را بدهید.</string>
+    <string name="update_install_cancelled">نصب لغو شد.</string>
+    <string name="update_install_error">نصب انجام نشد. دوباره تلاش کنید.</string>
+</resources>

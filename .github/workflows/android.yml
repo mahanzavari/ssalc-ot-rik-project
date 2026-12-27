@@ -45,7 +45,7 @@ jobs:
         working-directory: android
         run: bash ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease
 
-      - name: Verify the APK version matches the tag
+      - name: Generate release update metadata
         if: github.ref_type == 'tag'
         run: |
           metadata=$("$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt2" dump badging android/app/build/outputs/apk/release/app-release-unsigned.apk)
@@ -54,12 +54,25 @@ jobs:
             echo "APK version $version does not match $GITHUB_REF_NAME" >&2
             exit 1
           fi
+          code=$(sed -n "s/^package:.* versionCode='\([^']*\)'.*/\1/p" <<< "$metadata")
+          minimum=$(cat android/minimum-supported-version-code.txt)
+          if [[ ! "$code" =~ ^[1-9][0-9]{0,9}$ || ! "$minimum" =~ ^[1-9][0-9]{0,9}$ ]] ||
+             (( minimum > code || code > 2100000000 )); then
+            echo "Invalid Android version code or minimum supported version code" >&2
+            exit 1
+          fi
+          jq -n --argjson versionCode "$code" --arg versionName "$version" \
+            --argjson minimumSupportedVersionCode "$minimum" --arg apkFileName "lms-joiner-${version}.apk" \
+            '{versionCode: $versionCode, versionName: $versionName, minimumSupportedVersionCode: $minimumSupportedVersionCode, apkFileName: $apkFileName}' \
+            > android/app/build/outputs/apk/release/update.json
 
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: github.ref_type == 'tag'
         with:
           name: unsigned-android-apk
-          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          path: |
+            android/app/build/outputs/apk/release/app-release-unsigned.apk
+            android/app/build/outputs/apk/release/update.json
           if-no-files-found: error
           retention-days: 7
 
@@ -110,7 +123,7 @@ jobs:
           fi
           sha256sum "$apk" > "$apk.sha256"
 
-      - name: Publish APK and checksum
+      - name: Publish APK, checksum, and update metadata
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -118,15 +131,17 @@ jobs:
           set -o pipefail
           tag="$GITHUB_REF_NAME"
           apk="lms-joiner-${GITHUB_REF_NAME#v}.apk"
-          if release=$(gh release view "$tag" --json assets,isDraft 2>/dev/null); then
-            if jq -e --arg apk "$apk" 'any(.assets[]; .name == $apk or .name == ($apk + ".sha256"))' <<< "$release" >/dev/null; then
-              echo "Release $tag already has an APK or checksum with this name" >&2
+          jq -e --arg apk "$apk" '.apkFileName == $apk' update.json >/dev/null
+          if release=$(gh release view "$tag" --json assets,isDraft,isPrerelease 2>/dev/null); then
+            if ! jq -e --arg apk "$apk" '
+              .isDraft and (.isPrerelease | not) and
+              (any(.assets[]; .name == $apk or .name == ($apk + ".sha256") or .name == "update.json") | not)
+            ' <<< "$release" >/dev/null; then
+              echo "Release $tag must be a stable draft without Android update assets" >&2
               exit 1
             fi
-            gh release upload "$tag" "$apk" "$apk.sha256"
-            if jq -e '.isDraft' <<< "$release" >/dev/null; then
-              gh release edit "$tag" --draft=false
-            fi
+            gh release upload "$tag" "$apk" "$apk.sha256" update.json
+            gh release edit "$tag" --draft=false --latest
           else
-            gh release create "$tag" "$apk" "$apk.sha256" --verify-tag --title "$tag" --generate-notes
+            gh release create "$tag" "$apk" "$apk.sha256" update.json --verify-tag --title "$tag" --generate-notes --latest
           fi
